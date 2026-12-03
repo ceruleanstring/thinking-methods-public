@@ -1,0 +1,10 @@
+{
+  "name": "thinking-methods",
+  "version": "0.12.1",
+  "description": "想清楚、說清楚、做清楚：用 105 個思考方法把一件事想清楚，用 20 個說話框架講給對的人聽，用 27 個做事框架把方向拆成每天推得動的計畫。先分清楚你在提新需求、追問還是回應上一輪，再對目的、照你講的方式給，每題都挑戰問題本身；查資料前先列出資料可能在哪；小題一個 AI 答完，大題照骨架拆成 2 到 5 塊分頭深挖，再寫成一篇。開了每週回顧，會從你的對話找出沒說出口的判斷習慣，問過才用。",
+  "author": {
+    "name": "ceruleanstring"
+  },
+  "license": "CC-BY-NC-4.0",
+  "keywords": ["thinking", "decision", "planning", "critical-thinking", "繁體中文"]
+}

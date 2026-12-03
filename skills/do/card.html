@@ -1,0 +1,944 @@
+<!-- 做清楚的成品卡範本。發布前把下一行的標題改成計畫名稱；內容不寫在頁面裡，寫進頁面資料庫的 plan/card（欄位見 SKILL.md 第 3 步與 system.md 第五節）。同一個範本也當行動頁用：資料裡設 mode 為 actions，steps 每一步帶 from、to 週次，網址加 #step-步驟代號 會直接打開那一步的管理區。發布時宣告 db 與 user 兩種能力。 -->
+<title>計畫成品卡</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 版面：一張打樣單式的直式工作單；欄位依序編號，AI 先填、人只改；底部固定一條送出列 */
+:root{
+  --bg:#EDEFEA; --paper:#FFFFFF; --ink:#1C2330; --muted:#5B6370; --line:#D5D9D1; --tint:#F5F6F2;
+  --accent:#2A55C4; --accent-soft:#E3EAFA; --on-accent:#FFFFFF;
+  --warn:#8E5410; --warn-soft:#F5E9D8;
+  --ok:#2A6A44; --ok-soft:#DFEFE4;
+  --research:#6644A4; --research-soft:#ECE6F6;
+  --pay:#9E3327; --pay-soft:#F6E2DF;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13161B; --paper:#1A1E25; --ink:#E5E8EC; --muted:#9BA3AE; --line:#2D333D; --tint:#20252D;
+  --accent:#86A6FF; --accent-soft:#1F2B47; --on-accent:#0E1420;
+  --warn:#E3A862; --warn-soft:#3A2B18;
+  --ok:#74C495; --ok-soft:#183224;
+  --research:#B99CF0; --research-soft:#2B2240;
+  --pay:#F08A7C; --pay-soft:#3D1F1B;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13161B; --paper:#1A1E25; --ink:#E5E8EC; --muted:#9BA3AE; --line:#2D333D; --tint:#20252D;
+  --accent:#86A6FF; --accent-soft:#1F2B47; --on-accent:#0E1420;
+  --warn:#E3A862; --warn-soft:#3A2B18;
+  --ok:#74C495; --ok-soft:#183224;
+  --research:#B99CF0; --research-soft:#2B2240;
+  --pay:#F08A7C; --pay-soft:#3D1F1B;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 0}
+.wrap{max-width:780px;margin:0 auto}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;color:var(--accent);margin:0 0 6px}
+h1{font-size:clamp(22px,4.6vw,30px);line-height:1.3;margin:0 0 14px;font-weight:700;text-wrap:balance}
+.rounds{list-style:none;padding:0;margin:0 0 22px;display:flex;gap:8px;flex-wrap:wrap}
+.rounds li{display:flex;align-items:center;gap:8px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--muted);background:var(--paper)}
+.rounds li.now{border-color:var(--accent);color:var(--accent);font-weight:500}
+.rounds li.done{border-color:var(--ok);color:var(--ok)}
+.rn{font-family:var(--f-mono);font-size:12px}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.sec{padding:22px 24px;border-top:1px solid var(--line)}
+.sec:first-child{border-top:0}
+@media (max-width:560px){.sec{padding:18px 16px}}
+.said{background:var(--tint)}
+.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 14px;margin:0}
+.kv dt{font-size:13px;color:var(--muted);padding-top:2px}
+.kv dd{margin:0 0 10px;min-width:0}
+@media (max-width:560px){.kv{grid-template-columns:1fr}.kv dd{margin-bottom:12px}}
+.quote{font-size:17px;font-weight:500}
+.size{display:inline-block;font-weight:700;color:var(--accent);margin-right:6px}
+.ready{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.ready li{display:flex;gap:8px;align-items:baseline}
+.mark{font-size:12px;padding:0 6px;border-radius:4px;white-space:nowrap}
+.have .mark{background:var(--ok-soft);color:var(--ok)}
+.miss .mark{background:var(--warn-soft);color:var(--warn)}
+.sec-h{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.num{font-family:var(--f-mono);font-size:13px;color:var(--accent);min-width:1.6em}
+h2{font-size:18px;margin:0;font-weight:700;text-wrap:balance}
+.hint{color:var(--muted);margin:0 0 14px;font-size:14px}
+.field{margin-top:16px}
+.field:first-of-type{margin-top:4px}
+.field-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.field-h label,.field-h .lab{font-weight:500}
+.why{font-size:13px;color:var(--muted);margin:-2px 0 8px}
+.chip{font-size:12px;padding:1px 8px;border-radius:4px;white-space:nowrap}
+.chip.prefill{background:var(--accent-soft);color:var(--accent)}
+.chip.todo{background:var(--warn-soft);color:var(--warn)}
+.chip.research{background:var(--research-soft);color:var(--research)}
+.chip.confirmed{background:var(--ok-soft);color:var(--ok)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:6px;cursor:pointer;background:var(--paper);min-width:0}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opt:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.opt input{margin-top:6px;accent-color:var(--accent);flex:none}
+.opt .body{min-width:0;flex:1}
+.opt .t{font-weight:500}
+.opt .w{font-size:13px;color:var(--muted);margin:2px 0 0}
+.opt .other{margin-top:8px}
+.tag{font-family:var(--f-mono);font-size:11px;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 5px;margin-left:6px;white-space:nowrap}
+.multi{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer;background:var(--paper)}
+.pill:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.pill:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.pill input{accent-color:var(--accent)}
+input[type=text],input[type=number],textarea{width:100%;font:inherit;color:var(--ink);background:var(--tint);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+textarea{min-height:64px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input:disabled,textarea:disabled{opacity:.7}
+.numrow{display:flex;align-items:center;gap:8px;max-width:260px}
+.numrow input{font-family:var(--f-mono)}
+.search dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 14px;margin:0}
+.search dt{font-size:13px;color:var(--muted);padding-top:2px}
+.search dd{margin:0 0 10px}
+@media (max-width:560px){.search dl{grid-template-columns:1fr}}
+.empty{border:1px dashed var(--line);border-radius:6px;padding:14px 16px;background:var(--tint)}
+.empty p{margin:0 0 6px}
+.empty ol{margin:0 0 6px;padding-left:1.3em}
+.muted{color:var(--muted);font-size:13px}
+.ms{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+.ms li{display:grid;grid-template-columns:6em minmax(0,1fr);gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:6px}
+.ms .when{font-family:var(--f-mono);color:var(--accent);font-size:13px;padding-top:2px}
+.ms .m{font-size:13px;color:var(--muted)}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:6px}
+.step.done{opacity:.6}
+.step.done .act{text-decoration:line-through}
+.step input{margin-top:6px;accent-color:var(--ok);flex:none}
+.step .body{min-width:0;flex:1}
+.step .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.step .sn{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.step .act{font-weight:500}
+.step .meta{font-size:13px;color:var(--muted);margin-top:2px}
+.who{font-size:12px;padding:0 7px;border-radius:4px}
+.who.you{background:var(--accent-soft);color:var(--accent)}
+.who.ai{background:var(--research-soft);color:var(--research)}
+.who.hire{background:var(--warn-soft);color:var(--warn)}
+.who.pay{background:var(--pay-soft);color:var(--pay)}
+.risk{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.risk li{padding:10px 12px;border-left:3px solid var(--pay);background:var(--tint);border-radius:0 6px 6px 0}
+h3{font-size:15px;margin:18px 0 8px}
+.bar{position:sticky;bottom:0;margin-top:18px;background:var(--bg);border-top:1px solid var(--line);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px))}
+.bar-in{max-width:780px;margin:0 auto;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+#todo{font-size:14px}
+#sync{font-size:12px;color:var(--muted);font-family:var(--f-mono)}
+#go{margin-left:auto;font:inherit;font-weight:700;background:var(--accent);color:var(--on-accent);border:0;border-radius:6px;padding:9px 20px;cursor:pointer}
+#go:disabled{opacity:.5;cursor:default}
+#sent{max-width:780px;margin:8px auto 0;font-size:14px;color:var(--ok)}
+.loading{padding:40px 24px;color:var(--muted)}
+.group{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;color:var(--muted);margin:26px 0 8px}
+.conf{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.conf li{border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.conf .w{font-weight:700}
+.conf .y{font-size:13px;color:var(--muted);margin:2px 0 6px}
+.conf .r{margin:0 0 8px}
+.conf .r b{color:var(--accent);font-weight:500;margin-right:6px}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ans .note{font-size:13px;color:var(--warn)}
+.main{font-size:17px;font-weight:700;margin:0 0 4px}
+.side{margin:0 0 10px}
+.giveup{margin:0 0 12px;padding-left:1.2em;color:var(--muted)}
+.methods{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.methods li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px}
+.methods .m{font-size:12px;color:var(--research);background:var(--research-soft);border-radius:4px;padding:1px 6px;align-self:start;text-align:center}
+@media (max-width:560px){.methods li{grid-template-columns:1fr}.methods .m{justify-self:start}}
+.scroll{overflow-x:auto;margin-bottom:12px}
+table{border-collapse:collapse;font-size:13px;min-width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:500}
+.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.leads{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
+.leads li{padding:10px 12px;border:1px solid var(--line);border-radius:6px}
+.kind{font-size:12px;padding:0 6px;border-radius:4px;margin-right:8px}
+.kind.k-act{background:var(--accent-soft);color:var(--accent)}
+.kind.k-guard{background:var(--warn-soft);color:var(--warn)}
+.kind.k-lag{background:var(--tint);color:var(--muted);border:1px solid var(--line)}
+.score td{padding:4px}
+.score input{width:4.4em;padding:4px 6px;font-family:var(--f-mono);font-size:13px;text-align:right}
+.score input.ok{border-color:var(--ok);background:var(--ok-soft)}
+.score input.bad{border-color:var(--pay);background:var(--pay-soft)}
+.score .sticky{position:sticky;left:0;background:var(--paper);z-index:1;white-space:normal;min-width:8.5em}
+.asm{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.asm li{border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.asm .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.asm .id{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.st{font-size:12px;padding:0 6px;border-radius:4px}
+.st.s0{background:var(--warn-soft);color:var(--warn)}
+.st.s1{background:var(--ok-soft);color:var(--ok)}
+.st.s2{background:var(--pay-soft);color:var(--pay)}
+.cad{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:10px}
+.cad li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px}
+@media (max-width:560px){.cad li{grid-template-columns:1fr;gap:2px}}
+.cad .when{font-weight:500}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.rules{grid-template-columns:1fr}}
+.rules > div{border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-width:0}
+.rules .c{font-weight:700;margin-bottom:2px}
+.why-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.q{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.q li{border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.q .qh{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.q .lab2{font-size:12px;color:var(--muted);margin-top:8px}
+.q ul.where{margin:2px 0 0;padding-left:1.2em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.tag2{font-size:12px;padding:1px 8px;border-radius:4px;background:var(--tint);border:1px solid var(--line);color:var(--muted)}
+.q .res{margin-top:8px;font-size:14px;border-top:1px dashed var(--line);padding-top:8px}
+.other-in{margin-top:8px;max-width:360px}
+.brief{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.brief > li{border:1px solid var(--line);border-radius:6px;padding:14px}
+.brief textarea{margin-top:8px;min-height:48px}
+.brief .kv{margin-top:8px}
+.plain{margin:0;padding-left:1.2em}
+.brief-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ghost{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:3px 12px;cursor:pointer}
+.tbl-note{font-size:13px;color:var(--muted);margin-top:6px}
+.navrow{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:14px}
+.navrow a{color:var(--accent)}
+.wk{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.wk > li{border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:grid;gap:8px}
+.wk a.st-title{font-weight:700;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.wk a.st-title:hover{border-bottom-color:var(--accent)}
+.subs{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.subs label{display:flex;gap:8px;align-items:baseline;cursor:pointer}
+.notyet{border:1px dashed var(--line);border-radius:6px;padding:10px 12px;background:var(--tint);color:var(--muted);font-size:14px}
+.verdict{display:inline-block;font-weight:700;padding:2px 10px;border-radius:4px;background:var(--warn-soft);color:var(--warn);margin-right:8px}
+.pill.small{padding:2px 10px;font-size:13px}
+.memo summary{cursor:pointer;display:flex;gap:10px;align-items:center;font-size:16px}
+.memo[open] summary{margin-bottom:12px}
+.stall{border:1px solid var(--warn);background:var(--warn-soft);border-radius:6px;padding:12px 14px;margin-bottom:14px;display:grid;gap:8px}
+.crit-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.crit-btns button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:2px 12px;cursor:pointer}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div id="app">
+    <div class="sheet"><div class="loading" id="loading">
+      <p class="eyebrow">做清楚 · 成品卡</p>
+      <p>正在讀這張卡。卡裡會有：終點用哪一把尺、期限、你現在在哪、能投入什麼、要走哪條路，以及 AI 打算去哪裡查資料。</p>
+    </div></div>
+  </div>
+</div>
+<div class="bar"><div class="bar-in">
+  <span id="todo"></span><span id="sync">連線中…</span>
+  <button id="go" type="button" disabled>照這樣拆</button>
+</div><p id="sent" hidden></p></div>
+
+<script>
+(function(){
+  const DOC_PATH = 'plan/card';
+  const STATE_LABEL = {prefill:'AI 先填', todo:'待你補', research:'等 AI 查', confirmed:'你確認過'};
+  const WHO = {'你':'you','AI':'ai','找人':'hire','花錢':'pay'};
+  const $ = s => document.querySelector(s);
+  let card = null, dbRef = null, canWrite = true;
+  // 變動紀錄：每次存檔記一筆「誰、什麼時候、改了哪一步或哪一區」，AI 巡邏時用來分出是誰改的
+  let logRef = null, viewerId = null, baseline = null;
+  let saveTimer = null, saving = false, pending = false, dirtyKeys = new Set(), queuedRemote = null;
+  const chipEls = {};
+  const reasonEls = {};
+  const REASONS = ['成本', '時間', '風險', '品質', '對方是誰', '之前吃過虧', '直覺', '其他'];
+
+  function el(tag, attrs, ...kids){
+    const e = document.createElement(tag);
+    for (const [k,v] of Object.entries(attrs||{})){
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') e.className = v;
+      else if (k === 'text') e.textContent = v;
+      else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const c of kids){ if (c === null || c === undefined || c === false) continue; e.append(c instanceof Node ? c : document.createTextNode(String(c))); }
+    return e;
+  }
+  function stable(v){
+    if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
+    if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
+    return JSON.stringify(v);
+  }
+  function isEmpty(v){ return v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0); }
+  function setSync(t){ $('#sync').textContent = t; }
+
+  function chip(f){ const c = el('span', {class:'chip ' + (f.state || 'todo'), text: STATE_LABEL[f.state] || '待你補'}); chipEls[f.id] = c; return c; }
+  function touch(f){
+    if (!f.origState) f.origState = f.state || 'todo';
+    const filled = f.type === 'choice' ? (!isEmpty(f.value) && (f.value !== 'other' || !isEmpty(f.other))) : (f.type === 'multi' ? (!isEmpty(f.value) || !isEmpty(f.other)) : !isEmpty(f.value));
+    f.state = filled ? 'confirmed' : (f.origState === 'confirmed' ? 'todo' : f.origState);
+    const c = chipEls[f.id]; if (c){ c.className = 'chip ' + f.state; c.textContent = STATE_LABEL[f.state]; }
+    const rb = reasonEls[f.id]; if (rb) rb.hidden = f.state !== 'confirmed';
+    updateBar(); schedule('sections');
+  }
+
+  function reasonRow(f){
+    const box = el('div', {class:'why-row'});
+    box.append(el('span', {class:'muted', text:'為什麼這樣選？（可略過）'}));
+    const cur = new Set(Array.isArray(f.reasons) ? f.reasons : []);
+    REASONS.forEach((r, i) => {
+      const id = 'rs-' + f.id + '-' + i;
+      const inp = el('input', {type:'checkbox', id, disabled: !canWrite});
+      inp.checked = cur.has(r);
+      inp.addEventListener('change', () => {
+        const s2 = new Set(Array.isArray(f.reasons) ? f.reasons : []);
+        inp.checked ? s2.add(r) : s2.delete(r);
+        f.reasons = REASONS.filter(x => s2.has(x));
+        schedule('sections');
+      });
+      box.append(el('label', {class:'pill small', for:id}, inp, r));
+    });
+    box.hidden = f.state !== 'confirmed';
+    reasonEls[f.id] = box;
+    return box;
+  }
+
+  function renderField(sec, f){
+    const id = 'f-' + f.id;
+    const isGroup = f.type === 'choice' || f.type === 'multi';
+    const w = el('div', {class:'field'});
+    w.append(el('div', {class:'field-h'}, isGroup ? el('span', {class:'lab', id: id + '-l', text: f.label || ''}) : el('label', {for:id, text: f.label || ''}), chip(f)));
+    if (f.why) w.append(el('p', {class:'why', text:f.why}));
+    if (f.type === 'choice'){
+      const g = el('div', {class:'opts', role:'radiogroup', 'aria-labelledby': id + '-l'});
+      const opts = (f.options || []).slice();
+      if (f.allowOther !== false) opts.push({v:'other', label:'其他（自己寫）'});
+      for (const o of opts){
+        const oid = id + '-' + o.v;
+        const inp = el('input', {type:'radio', name:id, id:oid, value:o.v, disabled: !canWrite});
+        inp.checked = f.value === o.v;
+        inp.addEventListener('change', () => { f.value = o.v; touch(f); });
+        const body = el('div', {class:'body'}, el('div', {class:'t'}, o.label, o.tag ? el('span', {class:'tag', text:o.tag}) : null), o.why ? el('p', {class:'w', text:o.why}) : null);
+        if (o.v === 'other'){
+          const t = el('input', {type:'text', id: id + '-other', placeholder:'自己寫', disabled: !canWrite, 'aria-label':'其他'});
+          t.value = f.other || '';
+          t.addEventListener('input', () => { f.other = t.value; if (f.value !== 'other'){ f.value = 'other'; inp.checked = true; } touch(f); });
+          body.append(el('div', {class:'other'}, t));
+        }
+        g.append(el('label', {class:'opt', for:oid}, inp, body));
+      }
+      w.append(g, reasonRow(f));
+    } else if (f.type === 'multi'){
+      const g = el('div', {class:'multi', role:'group', 'aria-labelledby': id + '-l'});
+      const cur = Array.isArray(f.value) ? f.value : [];
+      for (const o of (f.options || [])){
+        const oid = id + '-' + o.v;
+        const inp = el('input', {type:'checkbox', id:oid, value:o.v, disabled: !canWrite});
+        inp.checked = cur.includes(o.v);
+        inp.addEventListener('change', () => {
+          const set = new Set(Array.isArray(f.value) ? f.value : []);
+          inp.checked ? set.add(o.v) : set.delete(o.v);
+          f.value = (f.options || []).map(x => x.v).filter(v => set.has(v));
+          touch(f);
+        });
+        g.append(el('label', {class:'pill', for:oid}, inp, o.label));
+      }
+      w.append(g);
+      if (f.allowOther !== false){
+        const t = el('input', {type:'text', id: id + '-other', class:'other-in', placeholder:'其他（自己寫，可以留空）', disabled: !canWrite, 'aria-label': (f.label || '') + ' 其他'});
+        t.value = f.other || '';
+        t.addEventListener('input', () => { f.other = t.value; touch(f); });
+        w.append(t);
+      }
+      w.append(reasonRow(f));
+    } else if (f.type === 'textarea'){
+      const t = el('textarea', {id, placeholder: f.placeholder || '', disabled: !canWrite});
+      t.value = f.value || '';
+      t.addEventListener('input', () => { f.value = t.value; touch(f); });
+      w.append(t);
+    } else {
+      const t = el('input', {type: f.type === 'number' ? 'number' : 'text', id, placeholder: f.placeholder || '', disabled: !canWrite, inputmode: f.type === 'number' ? 'decimal' : null, min: f.type === 'number' ? '0' : null});
+      t.value = f.value === undefined || f.value === null ? '' : f.value;
+      t.addEventListener('input', () => { f.value = f.type === 'number' ? (t.value === '' ? '' : Number(t.value)) : t.value; touch(f); });
+      w.append(f.unit ? el('div', {class:'numrow'}, t, el('span', {text:f.unit})) : t);
+    }
+    return w;
+  }
+
+  function renderHead(){
+    const st = card.steps || [];
+    const sb = card.scoreboard && typeof card.scoreboard === 'object' ? Object.values(card.scoreboard) : [];
+    const active = st.some(s => s.status === 'done') || sb.some(r => r && Object.values(r).some(v => v !== null && v !== ''));
+    const round = planned() ? (active ? 3 : 2) : 1;
+    const names = ['成品卡', '計畫', '執行與修正'];
+    return el('header', {},
+      el('p', {class:'eyebrow', text:'做清楚 · 第 ' + round + ' 輪'}),
+      el('h1', {text: card.title || '未命名計畫'}),
+      el('ol', {class:'rounds', 'aria-label':'進度'}, ...names.map((n, i) => el('li', {class: i + 1 < round ? 'done' : (i + 1 === round ? 'now' : null), 'aria-current': i + 1 === round ? 'step' : null}, el('span', {class:'rn', text:String(i + 1)}), n))));
+  }
+
+  function renderSaid(){
+    const dl = el('dl', {class:'kv'});
+    const add = (k, v) => { if (v) dl.append(el('dt', {text:k}), el('dd', {}, v)); };
+    add('你說', card.said ? el('span', {class:'quote', text:'「' + card.said + '」'}) : null);
+    add('AI 的理解', card.understood || null);
+    if (card.size) add('題目大小', el('span', {}, el('span', {class:'size', text:card.size.label}), card.size.why || ''));
+    if (card.ready){
+      const ul = el('ul', {class:'ready'});
+      (card.ready.have || []).forEach(t => ul.append(el('li', {class:'have'}, el('span', {class:'mark', text:'有了'}), t)));
+      (card.ready.missing || []).forEach(t => ul.append(el('li', {class:'miss'}, el('span', {class:'mark', text:'還沒定'}), t)));
+      add('想清楚了沒', ul);
+    }
+    return el('section', {class:'sec said'}, dl);
+  }
+
+  function renderSection(sec){
+    const s = el('section', {class:'sec', id:'s-' + sec.id});
+    s.append(el('div', {class:'sec-h'}, el('span', {class:'num', text:String(sec.n).padStart(2, '0')}), el('h2', {text:sec.title})));
+    if (sec.hint) s.append(el('p', {class:'hint', text:sec.hint}));
+    (sec.fields || []).forEach(f => s.append(renderField(sec, f)));
+    return s;
+  }
+
+  function renderSearch(){
+    const sr = card.search; if (!sr) return null;
+    const s = el('section', {class:'sec search'});
+    s.append(el('div', {class:'sec-h'}, el('span', {class:'num', text:'查'}), el('h2', {text: sr.title || 'AI 打算去哪裡查'})));
+    if (sr.hint) s.append(el('p', {class:'hint', text:sr.hint}));
+    const qs = Array.isArray(sr.queries) ? sr.queries : [];
+    if (qs.length){
+      const stc = t => t === '查到' ? 'confirmed' : (t === '查不到' ? 'todo' : 'research');
+      s.append(el('ul', {class:'q'}, ...qs.map(q => {
+        const li = el('li', {}, el('div', {class:'qh'}, el('b', {text:q.what || ''}), el('span', {class:'chip ' + stc(q.status), text:q.status || '未查'})));
+        if (Array.isArray(q.where) && q.where.length) li.append(el('div', {class:'lab2', text:'去哪裡查'}), el('ul', {class:'where'}, ...q.where.map(w => el('li', {text:w}))));
+        if (Array.isArray(q.terms) && q.terms.length) li.append(el('div', {class:'lab2', text:'用哪些詞查'}), el('div', {class:'tags'}, ...q.terms.map(t => el('span', {class:'tag2', text:t}))));
+        if (q.result) li.append(el('div', {class:'res', text:q.result}));
+        return li;
+      })));
+    }
+    const rules = Array.isArray(sr.rules) ? sr.rules : (Array.isArray(sr.items) ? sr.items : []);
+    if (rules.length){
+      const dl = el('dl');
+      rules.forEach(it => dl.append(el('dt', {text:it.k}), el('dd', {text:it.v})));
+      if (qs.length) s.append(el('h3', {text:'查的規則'}));
+      s.append(dl);
+    }
+    return s;
+  }
+
+  function renderPlan(){
+    const s = el('section', {class:'sec plan'});
+    const ms = card.milestones || [], st = (card.mode === 'actions') ? [] : (card.steps || []), rk = card.premortem || [];
+    s.append(el('div', {class:'sec-h'}, el('span', {class:'num', text:'下'}), el('h2', {text: (ms.length || st.length) ? '檢查點與第一個 90 天' : '接下來會長出來的'})));
+    if (!ms.length && !st.length && rk.length && planned()){
+      s.replaceChildren(secH('停', '喊停條件'));
+      s.append(el('ul', {class:'risk'}, ...rk.map(r => el('li', {}, el('div', {text:r.cause || ''}), r.prevent ? el('div', {class:'muted', text:'預防：' + r.prevent}) : null, r.stop ? el('div', {class:'muted', text:'喊停：' + r.stop}) : null))));
+      return s;
+    }
+    if (!ms.length && !st.length){
+      s.append(el('div', {class:'empty'},
+        el('p', {text:'按下「照這樣拆」、回對話說一聲之後，AI 會接著做：'}),
+        el('ol', {}, ...((card.next && card.next.length) ? card.next : ['從終點倒推的檢查點：每個時間點要做到哪裡、看哪個數字。', '行動：每一步標明是你做、AI 做、找人做，還是要花錢；要先等哪一步；做完長什麼樣子。', '事前驗屍：假設最後失敗了，最可能的原因，以及什麼情況就喊停。']).map(t => el('li', {text:t}))),
+        el('p', {class:'muted', text:'之後你在這裡打勾回報進度，AI 讀得到，會改剩下的步驟。'})));
+      return s;
+    }
+    if (ms.length){
+      s.append(el('h3', {text:'檢查點'}));
+      s.append(el('ol', {class:'ms'}, ...ms.map(m => el('li', {}, el('span', {class:'when', text:m.when || ''}), el('div', {}, el('div', {text:m.what || ''}), m.measure ? el('div', {class:'m', text:'看：' + m.measure}) : null)))));
+    }
+    if (st.length){
+      s.append(el('h3', {text:'第一個 90 天'}));
+      const ol = el('ol', {class:'steps'});
+      st.forEach((x, i) => {
+        const sid = 'step-' + (x.id || i);
+        const inp = el('input', {type:'checkbox', id:sid, disabled: !canWrite, 'aria-label':'第 ' + (i + 1) + ' 步做完了'});
+        inp.checked = x.status === 'done';
+        const li = el('li', {class:'step' + (x.status === 'done' ? ' done' : '')});
+        inp.addEventListener('change', () => { x.status = inp.checked ? 'done' : 'todo'; li.classList.toggle('done', inp.checked); schedule('steps', 300); });
+        const meta = [];
+        if (x.after) meta.push('先等：' + x.after);
+        if (x.done) meta.push('做完的樣子：' + x.done);
+        if (x.days) meta.push('約 ' + x.days);
+        li.append(inp, el('label', {class:'body', for:sid},
+          el('div', {class:'top'}, el('span', {class:'sn', text:String(i + 1).padStart(2, '0')}), el('span', {class:'act', text:x.action || ''}), x.who ? el('span', {class:'who ' + (WHO[x.who] || 'you'), text:x.who}) : null),
+          meta.length ? el('div', {class:'meta', text:meta.join('　·　')}) : null));
+        ol.append(li);
+      });
+      s.append(ol);
+    }
+    if (rk.length){
+      s.append(el('h3', {text:'事前驗屍'}));
+      s.append(el('ul', {class:'risk'}, ...rk.map(r => el('li', {}, el('div', {text:r.cause || ''}), r.prevent ? el('div', {class:'muted', text:'預防：' + r.prevent}) : null, r.stop ? el('div', {class:'muted', text:'喊停：' + r.stop}) : null))));
+    }
+    return s;
+  }
+
+  function planned(){ return !!(card && card.links && card.links.length); }
+
+  function renderLinks(){
+    const ls = card.links || []; if (!ls.length) return null;
+    const s = el('section', {class:'sec'});
+    s.append(secH('出', '這張卡長出來的東西'));
+    s.append(el('p', {class:'hint', text:'卡片是不太會變的前提；會變的東西各放在最適合的地方。卡片一改，AI 會重算這三份。'}));
+    s.append(el('ul', {class:'leads'}, ...ls.map(l => {
+      const ok = typeof l.url === 'string' && l.url.indexOf('https://') === 0;
+      return el('li', {}, el('div', {}, el('span', {class:'kind k-act', text:l.kind || ''}), ok ? el('a', {href:l.url, target:'_blank', rel:'noopener', text:l.name}) : el('b', {text:l.name}), '　' + (l.freq || '')), el('div', {class:'muted', text:l.what || ''}));
+    })));
+    return s;
+  }
+  function secH(mark, title){ return el('div', {class:'sec-h'}, el('span', {class:'num', text:mark}), el('h2', {text:title})); }
+
+  function renderConflicts(){
+    const cs = card.conflicts || []; if (!cs.length) return null;
+    const s = el('section', {class:'sec'});
+    s.append(secH('矛', '卡上的矛盾，我怎麼處理'));
+    s.append(el('p', {class:'hint', text:'每一條按同意或不同意。不同意的，回對話說你要怎麼改。'}));
+    const ul = el('ul', {class:'conf'});
+    cs.forEach((c, i) => {
+      const name = 'conf-' + i;
+      const note = el('span', {class:'note', text: c.answer === 'no' ? '回對話說你要怎麼改' : ''});
+      const mk = (v, label) => {
+        const id = name + '-' + v;
+        const inp = el('input', {type:'radio', name, id, value:v, disabled: !canWrite});
+        inp.checked = c.answer === v;
+        inp.addEventListener('change', () => { c.answer = v; note.textContent = v === 'no' ? '回對話說你要怎麼改' : ''; updateBar(); schedule('conflicts', 300); });
+        return el('label', {class:'pill', for:id}, inp, label);
+      };
+      ul.append(el('li', {}, el('div', {class:'w', text:c.what}), el('p', {class:'y', text:c.why}),
+        el('p', {class:'r'}, el('b', {text:'處理'}), c.resolve),
+        el('div', {class:'ans', role:'radiogroup', 'aria-label':'是否同意：' + c.what}, mk('yes', '同意'), mk('no', '不同意'), note)));
+    });
+    s.append(ul);
+    return s;
+  }
+
+  function renderStrategy(){
+    const st = card.strategy; if (!st) return null;
+    const s = el('section', {class:'sec'});
+    s.append(secH('主', '主軸與放棄的事'));
+    s.append(el('p', {class:'main', text:st.main}));
+    if (st.side) s.append(el('p', {class:'side', text:st.side}));
+    if (st.giveUp && st.giveUp.length){ s.append(el('h3', {text:'放棄'}), el('ul', {class:'giveup'}, ...st.giveUp.map(t => el('li', {text:t})))); }
+    if (st.mix) s.append(el('p', {class:'hint', text:st.mix}));
+    if (st.methods && st.methods.length){ s.append(el('h3', {text:'用了哪些思考方法'}), el('ul', {class:'methods'}, ...st.methods.map(m => el('li', {}, el('span', {class:'m', text:m.m}), el('span', {text:m.t}))))); }
+    return s;
+  }
+
+  function kindCls(k){ return k === '護欄' ? 'k-guard' : (k === '結果' ? 'k-lag' : 'k-act'); }
+  function cmpText(l){ return (l.cmp === '<=' ? '≤ ' : '≥ ') + l.target + (l.unit || ''); }
+  function renderScore(leads){
+    const W = card.weeks || 13;
+    if (!card.scoreboard || typeof card.scoreboard !== 'object' || Array.isArray(card.scoreboard)) card.scoreboard = {};
+    const t = el('table', {class:'score'});
+    t.append(el('thead', {}, el('tr', {}, el('th', {class:'sticky', text:'指標'}), el('th', {class:'n', text:'每週'}), ...Array.from({length:W}, (_, i) => el('th', {class:'n', text:'W' + (i + 1)})))));
+    const tb = el('tbody');
+    leads.forEach(l => {
+      const tr = el('tr', {}, el('td', {class:'sticky', text:l.name}), el('td', {class:'n', text:cmpText(l)}));
+      for (let w = 1; w <= W; w++){
+        const key = String(w);
+        const inp = el('input', {type:'number', inputmode:'decimal', id:'sc-' + l.id + '-' + w, 'aria-label': l.name + ' 第 ' + w + ' 週', disabled: !canWrite});
+        const v = (card.scoreboard[key] || {})[l.id];
+        inp.value = v === undefined || v === null ? '' : v;
+        const paint = () => {
+          inp.classList.remove('ok', 'bad');
+          if (inp.value === '') return;
+          const n = Number(inp.value);
+          inp.classList.add((l.cmp === '<=' ? n <= l.target : n >= l.target) ? 'ok' : 'bad');
+        };
+        paint();
+        inp.addEventListener('input', () => {
+          const r = Object.assign({}, card.scoreboard[key] || {});
+          r[l.id] = inp.value === '' ? null : Number(inp.value);
+          card.scoreboard = Object.assign({}, card.scoreboard, {[key]: r});
+          paint(); schedule('scoreboard');
+        });
+        tr.append(el('td', {}, inp));
+      }
+      tb.append(tr);
+    });
+    t.append(tb);
+    return el('div', {class:'scroll'}, t);
+  }
+
+  function renderOKR(){
+    const o = card.okr, leads = card.leads || [];
+    if (!o && !leads.length) return null;
+    const s = el('section', {class:'sec'});
+    s.append(secH('目', '目標管理'));
+    if (o){
+      s.append(el('p', {class:'main', text:'目標：' + (o.objective || '')}));
+      if (o.note) s.append(el('p', {class:'hint', text:o.note}));
+      const t = el('table', {});
+      t.append(el('thead', {}, el('tr', {}, el('th', {text:'結果指標（每季看）'}), el('th', {class:'n', text:'現在'}), ...['第 1 季', '第 2 季', '第 3 季', '第 4 季'].map(q => el('th', {class:'n', text:q})), el('th', {text:'負責'}))));
+      t.append(el('tbody', {}, ...(o.krs || []).map(k => el('tr', {}, el('td', {text:k.name}), el('td', {class:'n', text:k.base || ''}), ...[0, 1, 2, 3].map(i => el('td', {class:'n', text:(k.q || [])[i] || ''})), el('td', {text:k.owner || ''})))));
+      s.append(el('div', {class:'scroll'}, t));
+    }
+    if (leads.length){
+      s.append(el('h3', {text:'行動指標（每週看，大家自己推得動的）'}));
+      s.append(el('ul', {class:'leads'}, ...leads.map(l => el('li', {},
+        el('div', {}, el('span', {class:'kind ' + kindCls(l.kind), text:l.kind || '行動'}), el('b', {text:l.name}), '　每週 ' + cmpText(l)),
+        el('div', {class:'muted', text:'推動：' + (l.drives || '') + '　·　負責：' + (l.owner || '待指定')}),
+        l.why ? el('div', {class:'muted', text:l.why}) : null))));
+      s.append(el('h3', {text:'計分板：每週一填上週的數字'}));
+      s.append(el('p', {class:'muted', text:'綠色是達標，紅色是沒達標。AI 每月讀這張表。'}));
+      s.append(renderScore(leads));
+    }
+    return s;
+  }
+
+  function renderAssumptions(){
+    const as = card.assumptions || []; if (!as.length) return null;
+    const s = el('section', {class:'sec'});
+    s.append(secH('假', '計畫靠哪些假設'));
+    s.append(el('p', {class:'hint', text:'計畫裡的每個數字都是假設。每條都先寫好什麼時候知道對不對、不對就怎麼改，到時候照做，不憑感覺。'}));
+    const stc = t => t === '成立' ? 's1' : (t === '不成立' ? 's2' : 's0');
+    s.append(el('ul', {class:'asm'}, ...as.map(a => el('li', {},
+      el('div', {class:'h'}, el('span', {class:'id', text:a.id || ''}), el('b', {text:a.text}), el('span', {class:'st ' + stc(a.status), text:a.status || '未驗證'})),
+      el('div', {class:'muted', text:'什麼時候知道：' + (a.check || '')}),
+      el('div', {class:'muted', text:'不成立就：' + (a.ifFalse || '')})))));
+    return s;
+  }
+
+  function renderCadence(){
+    const cd = card.cadence || [], rl = card.rules || [];
+    if (!cd.length && !rl.length) return null;
+    const s = el('section', {class:'sec'});
+    s.append(secH('回', '行動的回饋怎麼改計畫'));
+    if (cd.length) s.append(el('ul', {class:'cad'}, ...cd.map(c => el('li', {}, el('span', {class:'when', text:c.when}), el('span', {}, el('span', {class:'muted', text:(c.who || '') + '　'}), c.what)))));
+    if (rl.length) s.append(el('h3', {text:'每月檢查時的四種情況'}), el('div', {class:'rules'}, ...rl.map(r => el('div', {}, el('div', {class:'c', text:r.cond}), el('div', {text:r.then})))));
+    return s;
+  }
+
+  function stallBox(m){
+    const opts = ['繼續，照原計畫走', '卡住了', '暫停到某一天', '不做了'];
+    const box = el('div', {class:'stall'}, el('b', {text:'這個計畫停了 ' + (m.status.days != null ? m.status.days : '幾') + ' 天，現在怎麼辦？'}));
+    const row = el('div', {class:'multi', role:'radiogroup', 'aria-label':'計畫狀態'});
+    opts.forEach((o, i) => {
+      const id = 'stall-' + i;
+      const inp = el('input', {type:'radio', name:'stall', id, disabled: !canWrite});
+      inp.checked = m.status.choice === o;
+      inp.addEventListener('change', () => { m.status.choice = o; schedule('memo', 300); });
+      row.append(el('label', {class:'pill', for:id}, inp, o));
+    });
+    box.append(row, el('p', {class:'muted', text:'選了就好，AI 下次讀到會接著問細節（卡在哪、暫停到哪天、為什麼不做）。'}));
+    return box;
+  }
+
+  function renderMemo(){
+    const m = card.memo; if (!m || typeof m !== 'object') return null;
+    const s = el('section', {class:'sec'});
+    const st = m.status || {};
+    if (st.label === '停滯') s.append(stallBox(m));
+    const d = el('details', {class:'memo'});
+    d.append(el('summary', {}, el('span', {class:'num', text:'備'}), el('b', {text:'AI 的專案備忘'}), st.label ? el('span', {class:'chip ' + (st.label === '進行中' ? 'confirmed' : 'todo'), text:st.label}) : null));
+    const dl = el('dl', {class:'kv'});
+    const add = (k, v) => { if (v) dl.append(el('dt', {text:k}), el('dd', {}, v)); };
+    const list = arr => (Array.isArray(arr) && arr.length) ? el('ul', {class:'ready'}, ...arr.map(t => el('li', {text:String(t)}))) : null;
+    add('狀態', [st.label, st.last ? '最後動作 ' + st.last : '', st.days != null ? '已停 ' + st.days + ' 天' : ''].filter(Boolean).join('　·　') || null);
+    add('下次從哪裡接', m.next ? String(m.next) : null);
+    add('脈絡', list(m.context));
+    add('偏好', list(m.prefs));
+    add('卡點', m.blockers ? String(m.blockers) : null);
+    d.append(dl);
+    const cs = Array.isArray(m.criteria) ? m.criteria : [];
+    if (cs.length){
+      d.append(el('h3', {text:'我觀察到的決策準則'}));
+      d.append(el('ul', {class:'asm'}, ...cs.map((c, i) => {
+        const li = el('li', {}, el('div', {class:'h'}, el('b', {text:c.text || ''}), el('span', {class:'st ' + (c.status === '你確認過' ? 's1' : (c.status === '不對' ? 's2' : 's0')), text:c.status || '推測'})));
+        if (c.evidence) li.append(el('div', {class:'muted', text:'證據：' + c.evidence}));
+        if (!c.status || c.status === '推測'){
+          const mk = (label, val) => el('button', {type:'button', disabled: !canWrite, onclick: () => { c.status = val; schedule('memo', 300); render(); }}, label);
+          li.append(el('div', {class:'crit-btns'}, mk('對', '你確認過'), mk('不對', '不對'), mk('看情況', '看情況')));
+        }
+        return li;
+      })));
+    }
+    s.append(d);
+    return s;
+  }
+
+  function renderTables(){
+    const ts = Array.isArray(card.tables) ? card.tables : []; if (!ts.length) return null;
+    const s = el('section', {class:'sec'});
+    ts.forEach((t, k) => {
+      if (k === 0) s.append(secH(t.mark || '算', t.title || ''));
+      else s.append(el('h3', {text:t.title || ''}));
+      if (t.verdict) s.append(el('p', {}, el('span', {class:'verdict', text:t.verdict}), t.summary || ''));
+      else if (t.hint) s.append(el('p', {class:'hint', text:t.hint}));
+      const cols = Array.isArray(t.columns) ? t.columns : [];
+      const tb = el('table', {});
+      tb.append(el('thead', {}, el('tr', {}, ...cols.map((c, i) => el('th', {class: i > 0 && t.numCols && t.numCols.includes(i) ? 'n' : null, text:c})))));
+      tb.append(el('tbody', {}, ...(t.rows || []).map(r => el('tr', {}, ...r.map((c, i) => el('td', {class: i > 0 && t.numCols && t.numCols.includes(i) ? 'n' : null, style: 'white-space:normal', text:String(c)}))))));
+      s.append(el('div', {class:'scroll'}, tb));
+      if (t.note) s.append(el('p', {class:'tbl-note', text:t.note}));
+    });
+    return s;
+  }
+
+  function renderBrief(){
+    const b = card.brief; if (!b || !Array.isArray(b.items) || !b.items.length) return null;
+    const s = el('section', {class:'sec'});
+    s.append(secH('行', b.title || '行動建議'));
+    if (b.note) s.append(el('p', {class:'hint', text:b.note}));
+    const ST = ['做了', '做了一半', '沒做', '不做了'];
+    const allNone = el('button', {type:'button', class:'ghost', disabled: !canWrite, onclick: () => { b.items.forEach(it => { if (!it.status) it.status = '沒做'; }); schedule('brief', 300); render(); }}, '這期都沒做');
+    s.append(el('div', {class:'brief-top'}, el('span', {class:'muted', text:'做完或卡住，就在那一項點一下；沒做也可以一鍵回。'}), allNone));
+    const ol = el('ol', {class:'brief'});
+    b.items.forEach((it, i) => {
+      const li = el('li', {});
+      li.append(el('div', {class:'qh'}, el('b', {text:(i + 1) + '. ' + (it.title || '')}), el('span', {class:'chip ' + (it.external ? 'todo' : 'prefill'), text: it.external ? '對外' : '對內'})));
+      const dl = el('dl', {class:'kv'});
+      const add = (k, v) => { if (v) dl.append(el('dt', {text:k}), el('dd', {}, v)); };
+      const list = (arr, ordered) => (Array.isArray(arr) && arr.length) ? el(ordered ? 'ol' : 'ul', {class:'plain'}, ...arr.map(x => {
+        if (x && typeof x === 'object'){ const ok = typeof x.url === 'string' && x.url.indexOf('https://') === 0; return el('li', {}, ok ? el('a', {href:x.url, target:'_blank', rel:'noopener', text:x.text || x.url}) : (x.text || '')); }
+        return el('li', {text:String(x)});
+      })) : null;
+      add('為什麼是現在', it.why || null);
+      add('對象與聯絡方式', it.contact || null);
+      add('要問的事', list(it.ask, true));
+      add('準備好的資料', list(it.prep, false));
+      add('我的建議', it.advice || null);
+      add('你要做的', it.todo || null);
+      add('排在幾點', it.when || null);
+      add('大概要花', it.mins ? it.mins + ' 分鐘' : null);
+      li.append(dl);
+      const row = el('div', {class:'multi', role:'radiogroup', 'aria-label':'進度：' + (it.title || '')});
+      ST.forEach((t, j) => {
+        const id = 'bf-' + i + '-' + j;
+        const inp = el('input', {type:'radio', name:'bf-' + i, id, disabled: !canWrite});
+        inp.checked = it.status === t;
+        inp.addEventListener('change', () => { it.status = t; schedule('brief', 300); updateBar(); });
+        row.append(el('label', {class:'pill', for:id}, inp, t));
+      });
+      li.append(row);
+      const ta = el('textarea', {id:'bf-fill-' + i, placeholder:'做完回填：對方說了什麼、答應什麼、下次什麼時候聯絡（可以留空）', disabled: !canWrite, 'aria-label':'做完回填'});
+      ta.value = it.filled || '';
+      ta.addEventListener('input', () => { it.filled = ta.value; schedule('brief'); });
+      li.append(ta);
+      ol.append(li);
+    });
+    s.append(ol);
+    if (Array.isArray(b.aiDoing) && b.aiDoing.length) s.append(el('h3', {text:'AI 這期在準備的'}), el('ul', {class:'plain'}, ...b.aiDoing.map(t => el('li', {text:String(t)}))));
+    return s;
+  }
+
+  const STEP_ST = ['做了', '做了一半', '沒做', '不做了'];
+  function stepHash(){ const h = (location.hash || '').replace('#', ''); return h.indexOf('step-') === 0 ? h.slice(5) : ''; }
+  function ganttUrl(){ const l = (card.links || []).find(x => x.kind === '白板' && typeof x.url === 'string' && x.url.indexOf('https://') === 0); return l ? l.url : null; }
+  function weeksText(x){ return x.from ? ('第 ' + x.from + (x.to && x.to !== x.from ? '–' + x.to : '') + ' 週') : ''; }
+  function statusRow(x, prefix){
+    const row = el('div', {class:'multi', role:'radiogroup', 'aria-label':'進度：' + (x.action || '')});
+    STEP_ST.forEach((t, j) => {
+      const id = prefix + '-' + x.id + '-' + j;
+      const inp = el('input', {type:'radio', name: prefix + '-' + x.id, id, disabled: !canWrite});
+      inp.checked = x.status === t;
+      inp.addEventListener('change', () => { x.status = t; schedule('steps', 300); updateBar(); });
+      row.append(el('label', {class:'pill', for:id}, inp, t));
+    });
+    return row;
+  }
+  function renderWeek(){
+    const w = card.week || 1, steps = card.steps || [];
+    const now = steps.filter(x => x.from <= w && w <= (x.to || x.from));
+    const next = steps.filter(x => x.from === w + 1);
+    const s = el('section', {class:'sec'});
+    s.append(secH('週', card.weekLabel || ('第 ' + w + ' 週')));
+    const g = ganttUrl();
+    s.append(el('p', {class:'hint'}, '點一步的名稱，打開它的管理區；做完或卡住就在那一步點一下。', g ? el('a', {href:g, target:'_blank', rel:'noopener', text:'　看甘特圖'}) : null));
+    const allNone = el('button', {type:'button', class:'ghost', disabled: !canWrite, onclick: () => { now.forEach(x => { if (!x.status) x.status = '沒做'; }); schedule('steps', 300); render(); }}, '這週都沒做');
+    s.append(el('div', {class:'brief-top'}, el('span', {class:'muted', text:'這週要動的 ' + now.length + ' 步'}), allNone));
+    s.append(el('ul', {class:'wk'}, ...now.map(x => el('li', {},
+      el('div', {class:'qh'}, el('a', {class:'st-title', href:'#step-' + x.id, text:x.action || ''}), el('span', {class:'chip ' + (x.external ? 'todo' : 'prefill'), text:(x.who || '') + (x.external ? '・對外' : '')})),
+      x.todo ? el('div', {class:'muted', text:'你要做的：' + x.todo + (x.when ? '（' + x.when + '）' : '')}) : null,
+      statusRow(x, 'wk')))));
+    if (next.length) s.append(el('h3', {text:'下週'}), el('ul', {class:'plain'}, ...next.map(x => el('li', {}, el('a', {href:'#step-' + x.id, text:x.action || ''})))));
+    if (Array.isArray(card.aiDoing) && card.aiDoing.length) s.append(el('h3', {text:'AI 這週在準備的'}), el('ul', {class:'plain'}, ...card.aiDoing.map(t => el('li', {text:String(t)}))));
+    return s;
+  }
+  function renderStepView(x){
+    const s = el('section', {class:'sec'});
+    const g = ganttUrl();
+    s.append(el('div', {class:'navrow'}, el('a', {href:'#', text:'← 這週'}), g ? el('a', {href:g, target:'_blank', rel:'noopener', text:'甘特圖'}) : null));
+    s.append(secH('步', x.action || ''));
+    s.append(el('p', {class:'hint', text:[weeksText(x), x.who ? '誰：' + x.who : '', x.external ? '對外' : '對內'].filter(Boolean).join('　·　')}));
+    const dl = el('dl', {class:'kv'});
+    const add = (k, v) => { if (v) dl.append(el('dt', {text:k}), el('dd', {}, v)); };
+    const list = (arr, ordered) => (Array.isArray(arr) && arr.length) ? el(ordered ? 'ol' : 'ul', {class:'plain'}, ...arr.map(y => {
+      if (y && typeof y === 'object'){ const ok = typeof y.url === 'string' && y.url.indexOf('https://') === 0; return el('li', {}, ok ? el('a', {href:y.url, target:'_blank', rel:'noopener', text:y.text || y.url}) : (y.text || '')); }
+      return el('li', {text:String(y)});
+    })) : null;
+    add('要做到什麼', x.goal || null);
+    add('為什麼是現在', x.why || null);
+    add('對象與聯絡方式', x.contact || null);
+    add('要問的事', list(x.ask, true));
+    add('準備好的資料', list(x.prep, false));
+    add('我的建議', x.advice || null);
+    add('你要做的', x.todo || null);
+    add('排在幾點', x.when || null);
+    add('大概要花', x.mins ? x.mins + ' 分鐘' : null);
+    s.append(dl);
+    if (!x.prepared) s.append(el('div', {class:'notyet', text:'這一步還沒開始準備。開始前一週，AI 會把名單、草稿、比較表放進來。'}));
+    const subs = Array.isArray(x.subtasks) ? x.subtasks : [];
+    if (subs.length){
+      s.append(el('h3', {text:'子步驟'}));
+      s.append(el('ul', {class:'subs'}, ...subs.map((u, i) => {
+        const id = 'sub-' + x.id + '-' + i;
+        const inp = el('input', {type:'checkbox', id, disabled: !canWrite});
+        inp.checked = !!u.done;
+        inp.addEventListener('change', () => { u.done = inp.checked; schedule('steps', 300); });
+        return el('li', {}, el('label', {for:id}, inp, u.t || ''));
+      })));
+    }
+    s.append(el('h3', {text:'進度'}), statusRow(x, 'sv'));
+    const ta = el('textarea', {id:'sv-fill-' + x.id, placeholder:'做完回填：對方說了什麼、答應什麼、下次什麼時候聯絡（可以留空）', disabled: !canWrite, 'aria-label':'做完回填'});
+    ta.value = x.filled || '';
+    ta.addEventListener('input', () => { x.filled = ta.value; schedule('steps'); });
+    s.append(ta);
+    return s;
+  }
+  function renderActions(){
+    const sid = stepHash();
+    const x = sid ? (card.steps || []).find(y => y.id === sid) : null;
+    if (x) $('#app').replaceChildren(renderHead(), el('div', {class:'sheet'}, renderStepView(x)));
+    else $('#app').replaceChildren(renderHead(), el('div', {class:'sheet'}, ...[renderWeek(), renderLinks(), renderPlan()].filter(Boolean)));
+    window.scrollTo && window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', () => { if (card && card.mode === 'actions') render(); });
+
+  function render(){
+    const app = $('#app');
+    if (!card){
+      app.replaceChildren(el('div', {class:'sheet'}, el('div', {class:'loading'}, el('p', {class:'eyebrow', text:'做清楚 · 成品卡'}), el('p', {text:'這張卡還是空的。AI 填好之後，這裡會出現終點、期限、現況、資源和路線，讓你直接改。'}))));
+      updateBar(); return;
+    }
+    for (const k in chipEls) delete chipEls[k];
+    for (const k in reasonEls) delete reasonEls[k];
+    if (card.mode === 'actions' && Array.isArray(card.steps) && card.steps.some(x => x.from)){ renderActions(); updateBar(); return; }
+    const hasPlan = (card.milestones || []).length || (card.steps || []).length;
+    app.replaceChildren(renderHead(), el('div', {class:'sheet'}, ...[renderSaid(), renderBrief(), renderLinks(), renderConflicts(), renderTables(), ...(card.sections || []).map(renderSection), renderSearch(), (hasPlan || !planned() || (card.premortem || []).length) ? renderPlan() : null, renderMemo()].filter(Boolean)));
+    updateBar();
+  }
+
+  function allFields(){ return (card && card.sections || []).flatMap(s => s.fields || []); }
+  function updateBar(){
+    const go = $('#go'), sent = $('#sent');
+    if (!card){ $('#todo').textContent = ''; go.disabled = true; sent.hidden = true; return; }
+    go.disabled = !canWrite || !dbRef;
+    if (card.mode === 'actions'){
+      const w = card.week || 1;
+      const left = (Array.isArray(card.steps) && card.steps.some(x => x.from)) ? card.steps.filter(x => x.from <= w && w <= (x.to || x.from) && !x.status).length : ((card.brief && card.brief.items) || []).filter(it => !it.status).length;
+      $('#todo').textContent = left ? '這期還有 ' + left + ' 項沒回報' : '這期都回報了';
+      if (card.status === 'ready'){ go.textContent = '再通知一次'; sent.hidden = false; sent.textContent = '已通知。AI 下次會讀你的回報，改下一期的建議。'; }
+      else { go.textContent = '回報給 AI'; sent.hidden = true; }
+      return;
+    }
+    if (planned()){
+      const open = (card.conflicts || []).filter(c => !c.answer).length;
+      $('#todo').textContent = open ? '還有 ' + open + ' 條矛盾等你回答' : '矛盾都回答了';
+      if (card.status === 'ready'){ go.textContent = '再送一次'; sent.hidden = false; sent.textContent = '已送出。回對話跟 AI 說「改好了」，AI 會重讀這張卡、重算計畫。'; }
+      else { go.textContent = '改完了，請 AI 重算'; sent.hidden = true; }
+      return;
+    }
+    const todo = allFields().filter(f => f.state === 'todo').length;
+    const openC = (card.conflicts || []).filter(c => !c.answer).length;
+    $('#todo').textContent = (todo ? '還有 ' + todo + ' 格待你補' : '你要補的都填了') + (openC ? '、' + openC + ' 條矛盾等你回答' : '') + (todo ? '（空著也能拆，AI 會推估並標明）' : '');
+    if (card.status === 'ready'){ go.textContent = '再送一次'; sent.hidden = false; sent.textContent = '已送出。回對話跟 AI 說「卡填好了」，AI 會讀這張卡往下拆。'; }
+    else { go.textContent = '照這樣拆'; sent.hidden = true; }
+  }
+
+  function schedule(key, delay){
+    if (!dbRef || !canWrite) return;
+    dirtyKeys.add(key);
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, delay === undefined ? 700 : delay);
+  }
+  function changedIds(before, after){
+    const was = new Map((before || []).filter(x => x && x.id).map(x => [x.id, stable(x)]));
+    const now = new Set((after || []).filter(x => x && x.id).map(x => x.id));
+    const changed = (after || []).filter(x => x && x.id && was.get(x.id) !== stable(x)).map(x => x.id);
+    const removed = [...was.keys()].filter(id => !now.has(id)).map(id => '-' + id);
+    return changed.concat(removed);
+  }
+  function describeChange(keys){
+    const what = [];
+    for (const k of keys){
+      if (k === 'editedAt' || k === 'readyAt') continue;
+      const before = baseline ? baseline[k] : undefined, after = card[k];
+      if (stable(before === undefined ? null : before) === stable(after === undefined ? null : after)) continue;
+      const ids = Array.isArray(after) ? changedIds(before, after) : [];
+      what.push(ids.length ? k + ':' + ids.join(',') : k);
+    }
+    return what;
+  }
+  async function logChange(what){
+    if (!logRef || !what.length) return;
+    try { await logRef.add({by: viewerId || 'unknown', at: new Date().toISOString(), what: what}); } catch (e) {}
+  }
+  async function saveNow(){
+    clearTimeout(saveTimer); saveTimer = null;
+    if (!dbRef || !canWrite || !dirtyKeys.size) return;
+    if (saving){ pending = true; return; }
+    saving = true; setSync('存檔中…');
+    const keys = [...dirtyKeys]; dirtyKeys = new Set();
+    card.editedAt = new Date().toISOString();
+    const body = {editedAt: card.editedAt};
+    for (const k of keys) body[k] = card[k] === undefined ? null : card[k];
+    if (keys.includes('status') && card.readyAt) body.readyAt = card.readyAt;
+    const what = describeChange(keys);
+    try {
+      await dbRef.update(JSON.parse(JSON.stringify(body)));
+      setSync('已存');
+      if (!baseline) baseline = {};
+      const sent = JSON.parse(JSON.stringify(body));
+      for (const k of keys) baseline[k] = sent[k];
+      logChange(what);
+    } catch (e){
+      keys.forEach(k => dirtyKeys.add(k));
+      const code = e && e.code;
+      if (code === 'invalid_argument'){ canWrite = false; dirtyKeys.clear(); setSync('你只能看，不能改'); render(); }
+      else if (code === 'unavailable'){ setSync('重試中…'); setTimeout(saveNow, 600 + Math.random() * 900); }
+      else if (code === 'quota_exceeded'){ setSync('存檔空間滿了，改的內容沒存到'); }
+      else { setSync('沒存成功，稍後再改一次'); }
+    } finally {
+      saving = false;
+      if (pending){ pending = false; saveNow(); }
+      else if (queuedRemote && !dirtyKeys.size){
+        queuedRemote = null;
+        try { const s = await dbRef.get(); if (s.exists) applyRemote(structuredClone(s.data())); } catch (e) {}
+      }
+    }
+  }
+
+  function typing(){ const a = document.activeElement; return a && $('#app').contains(a) && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'radio' && a.type !== 'checkbox')); }
+  function applyRemote(data){
+    if (typing() || saving || dirtyKeys.size){ queuedRemote = data; return; }
+    baseline = structuredClone(data);
+    if (card && stable(data) === stable(card)) return;
+    card = data; render();
+  }
+  document.addEventListener('focusout', () => setTimeout(() => {
+    if (queuedRemote && !typing() && !saving && !dirtyKeys.size){ const d = queuedRemote; queuedRemote = null; applyRemote(d); }
+  }, 0));
+
+  $('#go').addEventListener('click', () => {
+    if (!card) return;
+    card.status = 'ready'; card.readyAt = new Date().toISOString();
+    dirtyKeys.add('sections'); dirtyKeys.add('status');
+    updateBar(); saveNow();
+  });
+
+  async function start(){
+    const C = window.claude;
+    if (!C || typeof C.use !== 'function'){ setSync('沒連上存檔：這裡改的內容不會傳給 AI'); render(); return; }
+    let db = null, user = null;
+    try { [db, user] = await Promise.all([C.use('db'), C.use('user')]); } catch (e) {}
+    if (!db){ setSync('沒連上存檔：請登入 claude.ai 再打開'); render(); return; }
+    if (user && typeof user.can === 'function'){
+      try { const ok = await user.can('data.write'); if (ok === false) canWrite = false; } catch (e) {}
+    }
+    dbRef = db.doc(DOC_PATH);
+    try { logRef = typeof db.collection === 'function' ? db.collection(DOC_PATH + '/changes') : null; } catch (e) { logRef = null; }
+    try { if (user && typeof user.id === 'function') viewerId = await user.id(); } catch (e) { viewerId = null; }
+    const loadTimer = setTimeout(() => setSync('暫時讀不到存檔，稍後重新整理'), 10000);
+    dbRef.onSnapshot(snap => {
+      if (!snap.metadata.fromCache) clearTimeout(loadTimer);
+      if (!snap.exists){ if (!snap.metadata.fromCache){ card = null; render(); setSync('這張卡還是空的'); } return; }
+      if (snap.metadata.hasPendingWrites) return;
+      if (!snap.metadata.fromCache) setSync(canWrite ? '已存' : '你只能看，不能改');
+      applyRemote(structuredClone(snap.data()));
+    }, () => { clearTimeout(loadTimer); setSync('存檔連線中斷，重新整理頁面再試'); });
+  }
+  start();
+})();
+</script>
